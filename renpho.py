@@ -169,6 +169,12 @@ def credentials(args):
     return email, password
 
 
+class NoRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # API redirects must never forward authentication or the login body.
+        return None
+
+
 def api_post(path, payload, session=None):
     headers = dict(BASE_HEADERS, devId=device_id(), **tz_headers())
     if session:
@@ -180,7 +186,7 @@ def api_post(path, payload, session=None):
         die(str(e))
     req = urllib.request.Request(f"{BASE}/{path}", data=body, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.build_opener(NoRedirects()).open(req, timeout=30) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
         die(f"HTTP {e.code}: {e.read()[:200]!r}")

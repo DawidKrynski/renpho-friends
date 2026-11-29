@@ -58,6 +58,8 @@ stored in `${XDG_STATE_HOME:-~/.local/state}/renpho-friends/session.json`
 ```
 
 The token is cached. On an API error the script logs in once more and retries.
+HTTP redirects are rejected so session headers and login data stay at the
+requested API endpoint. Offline regression tests: `python3 -m unittest -v`.
 
 ### `friend-data` output
 
